@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Higher or Lower</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 90%;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .number-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 30px 0;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        button {
+            font-size: 1.3em;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .higher-btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .lower-btn {
+            background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+            color: white;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.2em;
+            min-height: 30px;
+            font-weight: bold;
+        }
+
+        .correct {
+            color: #38ef7d;
+        }
+
+        .wrong {
+            color: #ff6a00;
+        }
+
+        .reset-btn {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.1em;
+        }
+
+        .range-info {
+            margin-top: 15px;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Higher or Lower</h1>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">Score</span>
+                <span class="stat-value" id="score">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Best Streak</span>
+                <span class="stat-value" id="best">0</span>
+            </div>
+        </div>
+
+        <div class="number-display" id="currentNumber">000,000</div>
+        
+        <div class="range-info">Range: 1 - 1,000,000</div>
+
+        <div class="buttons">
+            <button class="higher-btn" id="higherBtn" onclick="makeGuess('higher')">
+                HIGHER ▲
+            </button>
+            <button class="lower-btn" id="lowerBtn" onclick="makeGuess('lower')">
+                LOWER ▼
+            </button>
+        </div>
+
+        <div class="message" id="message"></div>
+
+        <button class="reset-btn" onclick="resetGame()">New Game</button>
+    </div>
+
+    <script>
+        let currentNumber;
+        let nextNumber;
+        let score = 0;
+        let bestScore = localStorage.getItem('bestScore') || 0;
+        let isWaiting = false;
+
+        // Initialize best score display
+        document.getElementById('best').textContent = bestScore;
+
+        function getRandomNumber() {
+            return Math.floor(Math.random() * 1000000) + 1;
+        }
+
+        function formatNumber(num) {
+            return num.toLocaleString();
+        }
+
+        function startGame() {
+            currentNumber = getRandomNumber();
+            nextNumber = getRandomNumber();
+            
+            // Make sure they're different
+            while (nextNumber === currentNumber) {
+                nextNumber = getRandomNumber();
+            }
+            
+            document.getElementById('currentNumber').textContent = formatNumber(currentNumber);
+            document.getElementById('message').textContent = '';
+            document.getElementById('higherBtn').disabled = false;
+            document.getElementById('lowerBtn').disabled = false;
+            isWaiting = false;
+        }
+
+        function makeGuess(guess) {
+            if (isWaiting) return;
+            
+            isWaiting = true;
+            const messageEl = document.getElementById('message');
+            const numberEl = document.getElementById('currentNumber');
+            
+            let isCorrect = false;
+            
+            if (guess === 'higher' && nextNumber > currentNumber) {
+                isCorrect = true;
+            } else if (guess === 'lower' && nextNumber < currentNumber) {
+                isCorrect = true;
+            }
+            
+            // Show the next number
+            numberEl.textContent = formatNumber(nextNumber);
+            
+            if (isCorrect) {
+                score++;
+                document.getElementById('score').textContent = score;
+                messageEl.textContent = '✓ Correct!';
+                messageEl.className = 'message correct';
+                
+                // Update best score
+                if (score > bestScore) {
+                    bestScore = score;
+                    localStorage.setItem('bestScore', bestScore);
+                    document.getElementById('best').textContent = bestScore;
+                }
+                
+                // Continue to next round after a delay
+                setTimeout(() => {
+                    currentNumber = nextNumber;
+                    nextNumber = getRandomNumber();
+                    
+                    // Make sure they're different
+                    while (nextNumber === currentNumber) {
+                        nextNumber = getRandomNumber();
+                    }
+                    
+                    numberEl.textContent = formatNumber(currentNumber);
+                    messageEl.textContent = '';
+                    isWaiting = false;
+                }, 1000);
+                
+            } else {
+                messageEl.textContent = '✗ Wrong! Game Over';
+                messageEl.className = 'message wrong';
+                document.getElementById('higherBtn').disabled = true;
+                document.getElementById('lowerBtn').disabled = true;
+            }
+        }
+
+        function resetGame() {
+            score = 0;
+            document.getElementById('score').textContent = score;
+            startGame();
+        }
+
+        // Start the game when page loads
+        startGame();
+    </script>
+</body>
+</html>
