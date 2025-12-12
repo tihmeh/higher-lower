@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Higher or Lower</title>
+    <title>Number Games Collection</title>
     <style>
         * {
             margin: 0;
@@ -19,6 +19,7 @@
             justify-content: center;
             align-items: center;
             color: #fff;
+            padding: 20px;
         }
 
         .container {
@@ -28,14 +29,65 @@
             border-radius: 20px;
             backdrop-filter: blur(10px);
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            max-width: 500px;
-            width: 90%;
+            max-width: 600px;
+            width: 100%;
         }
 
         h1 {
             font-size: 2.5em;
-            margin-bottom: 20px;
+            margin-bottom: 30px;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tab Navigation */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         .stats {
@@ -43,6 +95,8 @@
             justify-content: space-around;
             margin-bottom: 30px;
             font-size: 1.1em;
+            flex-wrap: wrap;
+            gap: 20px;
         }
 
         .stat-item {
@@ -66,10 +120,10 @@
             font-weight: bold;
             margin: 30px 0;
             text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
-            animation: fadeIn 0.5s ease-in;
+            animation: scaleIn 0.5s ease-in;
         }
 
-        @keyframes fadeIn {
+        @keyframes scaleIn {
             from {
                 opacity: 0;
                 transform: scale(0.8);
@@ -85,6 +139,7 @@
             gap: 20px;
             justify-content: center;
             margin-top: 30px;
+            flex-wrap: wrap;
         }
 
         button {
@@ -108,12 +163,22 @@
             color: white;
         }
 
-        button:hover {
+        .submit-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        button:hover:not(:disabled) {
             transform: translateY(-2px);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
         }
 
-        button:active {
+        button:active:not(:disabled) {
             transform: translateY(0);
         }
 
@@ -138,6 +203,10 @@
             color: #ff6a00;
         }
 
+        .info {
+            color: #ffd700;
+        }
+
         .reset-btn {
             margin-top: 20px;
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -151,52 +220,227 @@
             font-size: 0.9em;
             opacity: 0.8;
         }
+
+        /* Input styling */
+        input[type="number"] {
+            font-size: 1.5em;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            text-align: center;
+            width: 200px;
+            margin: 20px 0;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-weight: bold;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.5);
+        }
+
+        /* Number Memory Game */
+        .memory-numbers {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 30px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            letter-spacing: 0.1em;
+        }
+
+        .memory-input {
+            font-size: 2em;
+            padding: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+        }
+
+        .timer {
+            font-size: 1.5em;
+            margin: 20px 0;
+            color: #ffd700;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            font-size: 1em;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid transparent;
+        }
+
+        .difficulty-btn.selected {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.3);
+        }
+
+        .instructions {
+            font-size: 0.95em;
+            opacity: 0.9;
+            margin: 15px 0;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .number-display {
+                font-size: 3em;
+            }
+            
+            button {
+                font-size: 1.1em;
+                padding: 12px 30px;
+            }
+        }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Higher or Lower</h1>
+        <h1>🎮 Number Games</h1>
         
-        <div class="stats">
-            <div class="stat-item">
-                <span class="stat-label">Score</span>
-                <span class="stat-value" id="score">0</span>
-            </div>
-            <div class="stat-item">
-                <span class="stat-label">Best Streak</span>
-                <span class="stat-value" id="best">0</span>
-            </div>
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('higherLower')">Higher/Lower</button>
+            <button class="tab-btn" onclick="switchTab('guessNumber')">Guess the Number</button>
+            <button class="tab-btn" onclick="switchTab('numberMemory')">Number Memory</button>
         </div>
 
-        <div class="number-display" id="currentNumber">000,000</div>
-        
-        <div class="range-info">Range: 1 - 1,000,000</div>
+        <!-- Higher/Lower Game -->
+        <div id="higherLower" class="tab-content active">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Score</span>
+                    <span class="stat-value" id="hlScore">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Streak</span>
+                    <span class="stat-value" id="hlBest">0</span>
+                </div>
+            </div>
 
-        <div class="buttons">
-            <button class="higher-btn" id="higherBtn" onclick="makeGuess('higher')">
-                HIGHER ▲
-            </button>
-            <button class="lower-btn" id="lowerBtn" onclick="makeGuess('lower')">
-                LOWER ▼
-            </button>
+            <div class="number-display" id="hlCurrentNumber">000,000</div>
+            
+            <div class="range-info">Range: 1 - 1,000,000</div>
+
+            <div class="buttons">
+                <button class="higher-btn" id="higherBtn" onclick="hlMakeGuess('higher')">
+                    HIGHER ▲
+                </button>
+                <button class="lower-btn" id="lowerBtn" onclick="hlMakeGuess('lower')">
+                    LOWER ▼
+                </button>
+            </div>
+
+            <div class="message" id="hlMessage"></div>
+
+            <button class="reset-btn" onclick="hlResetGame()">New Game</button>
         </div>
 
-        <div class="message" id="message"></div>
+        <!-- Guess the Number Game -->
+        <div id="guessNumber" class="tab-content">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Attempts</span>
+                    <span class="stat-value" id="gnAttempts">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Score</span>
+                    <span class="stat-value" id="gnBest">--</span>
+                </div>
+            </div>
 
-        <button class="reset-btn" onclick="resetGame()">New Game</button>
+            <div class="instructions">
+                I'm thinking of a number between 1 and 100.<br>
+                Can you guess it?
+            </div>
+
+            <input type="number" id="gnInput" placeholder="Enter guess" min="1" max="100">
+
+            <div class="buttons">
+                <button class="submit-btn" onclick="gnMakeGuess()">Submit Guess</button>
+            </div>
+
+            <div class="message" id="gnMessage"></div>
+
+            <button class="reset-btn" onclick="gnResetGame()">New Game</button>
+        </div>
+
+        <!-- Number Memory Game -->
+        <div id="numberMemory" class="tab-content">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Level</span>
+                    <span class="stat-value" id="nmLevel">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Best Level</span>
+                    <span class="stat-value" id="nmBest">0</span>
+                </div>
+            </div>
+
+            <div class="instructions">
+                Memorize the number shown, then type it back!
+            </div>
+
+            <div class="memory-numbers" id="nmDisplay"></div>
+            <div class="timer" id="nmTimer"></div>
+
+            <input type="text" class="memory-input" id="nmInput" placeholder="Type the number" style="display: none;">
+
+            <div class="buttons">
+                <button class="action-btn" id="nmStartBtn" onclick="nmStart()">Start Game</button>
+                <button class="submit-btn" id="nmSubmitBtn" onclick="nmSubmit()" style="display: none;">Submit</button>
+            </div>
+
+            <div class="message" id="nmMessage"></div>
+        </div>
     </div>
 
     <script>
-        let currentNumber;
-        let nextNumber;
-        let score = 0;
-        let bestScore = localStorage.getItem('bestScore') || 0;
-        let isWaiting = false;
+        // ========== TAB SWITCHING ==========
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active from all buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            
+            // Activate button
+            event.target.classList.add('active');
+        }
 
-        // Initialize best score display
-        document.getElementById('best').textContent = bestScore;
+        // ========== HIGHER/LOWER GAME ==========
+        let hlCurrentNumber;
+        let hlNextNumber;
+        let hlScore = 0;
+        let hlBestScore = localStorage.getItem('hlBestScore') || 0;
+        let hlIsWaiting = false;
 
-        function getRandomNumber() {
+        document.getElementById('hlBest').textContent = hlBestScore;
+
+        function hlGetRandomNumber() {
             return Math.floor(Math.random() * 1000000) + 1;
         }
 
@@ -204,66 +448,61 @@
             return num.toLocaleString();
         }
 
-        function startGame() {
-            currentNumber = getRandomNumber();
-            nextNumber = getRandomNumber();
+        function hlStartGame() {
+            hlCurrentNumber = hlGetRandomNumber();
+            hlNextNumber = hlGetRandomNumber();
             
-            // Make sure they're different
-            while (nextNumber === currentNumber) {
-                nextNumber = getRandomNumber();
+            while (hlNextNumber === hlCurrentNumber) {
+                hlNextNumber = hlGetRandomNumber();
             }
             
-            document.getElementById('currentNumber').textContent = formatNumber(currentNumber);
-            document.getElementById('message').textContent = '';
+            document.getElementById('hlCurrentNumber').textContent = formatNumber(hlCurrentNumber);
+            document.getElementById('hlMessage').textContent = '';
             document.getElementById('higherBtn').disabled = false;
             document.getElementById('lowerBtn').disabled = false;
-            isWaiting = false;
+            hlIsWaiting = false;
         }
 
-        function makeGuess(guess) {
-            if (isWaiting) return;
+        function hlMakeGuess(guess) {
+            if (hlIsWaiting) return;
             
-            isWaiting = true;
-            const messageEl = document.getElementById('message');
-            const numberEl = document.getElementById('currentNumber');
+            hlIsWaiting = true;
+            const messageEl = document.getElementById('hlMessage');
+            const numberEl = document.getElementById('hlCurrentNumber');
             
             let isCorrect = false;
             
-            if (guess === 'higher' && nextNumber > currentNumber) {
+            if (guess === 'higher' && hlNextNumber > hlCurrentNumber) {
                 isCorrect = true;
-            } else if (guess === 'lower' && nextNumber < currentNumber) {
+            } else if (guess === 'lower' && hlNextNumber < hlCurrentNumber) {
                 isCorrect = true;
             }
             
-            // Show the next number
-            numberEl.textContent = formatNumber(nextNumber);
+            numberEl.textContent = formatNumber(hlNextNumber);
             
             if (isCorrect) {
-                score++;
-                document.getElementById('score').textContent = score;
+                hlScore++;
+                document.getElementById('hlScore').textContent = hlScore;
                 messageEl.textContent = '✓ Correct!';
                 messageEl.className = 'message correct';
                 
-                // Update best score
-                if (score > bestScore) {
-                    bestScore = score;
-                    localStorage.setItem('bestScore', bestScore);
-                    document.getElementById('best').textContent = bestScore;
+                if (hlScore > hlBestScore) {
+                    hlBestScore = hlScore;
+                    localStorage.setItem('hlBestScore', hlBestScore);
+                    document.getElementById('hlBest').textContent = hlBestScore;
                 }
                 
-                // Continue to next round after a delay
                 setTimeout(() => {
-                    currentNumber = nextNumber;
-                    nextNumber = getRandomNumber();
+                    hlCurrentNumber = hlNextNumber;
+                    hlNextNumber = hlGetRandomNumber();
                     
-                    // Make sure they're different
-                    while (nextNumber === currentNumber) {
-                        nextNumber = getRandomNumber();
+                    while (hlNextNumber === hlCurrentNumber) {
+                        hlNextNumber = hlGetRandomNumber();
                     }
                     
-                    numberEl.textContent = formatNumber(currentNumber);
+                    numberEl.textContent = formatNumber(hlCurrentNumber);
                     messageEl.textContent = '';
-                    isWaiting = false;
+                    hlIsWaiting = false;
                 }, 1000);
                 
             } else {
@@ -274,14 +513,175 @@
             }
         }
 
-        function resetGame() {
-            score = 0;
-            document.getElementById('score').textContent = score;
-            startGame();
+        function hlResetGame() {
+            hlScore = 0;
+            document.getElementById('hlScore').textContent = hlScore;
+            hlStartGame();
         }
 
-        // Start the game when page loads
-        startGame();
+        // ========== GUESS THE NUMBER GAME ==========
+        let gnTargetNumber;
+        let gnAttempts = 0;
+        let gnBestScore = localStorage.getItem('gnBestScore') || null;
+
+        if (gnBestScore) {
+            document.getElementById('gnBest').textContent = gnBestScore;
+        }
+
+        function gnStartGame() {
+            gnTargetNumber = Math.floor(Math.random() * 100) + 1;
+            gnAttempts = 0;
+            document.getElementById('gnAttempts').textContent = gnAttempts;
+            document.getElementById('gnMessage').textContent = '';
+            document.getElementById('gnInput').value = '';
+            document.getElementById('gnInput').disabled = false;
+        }
+
+        function gnMakeGuess() {
+            const input = document.getElementById('gnInput');
+            const guess = parseInt(input.value);
+            const messageEl = document.getElementById('gnMessage');
+            
+            if (isNaN(guess) || guess < 1 || guess > 100) {
+                messageEl.textContent = 'Please enter a number between 1 and 100';
+                messageEl.className = 'message wrong';
+                return;
+            }
+            
+            gnAttempts++;
+            document.getElementById('gnAttempts').textContent = gnAttempts;
+            
+            if (guess === gnTargetNumber) {
+                messageEl.textContent = `🎉 Correct! You found it in ${gnAttempts} attempts!`;
+                messageEl.className = 'message correct';
+                input.disabled = true;
+                
+                if (!gnBestScore || gnAttempts < gnBestScore) {
+                    gnBestScore = gnAttempts;
+                    localStorage.setItem('gnBestScore', gnBestScore);
+                    document.getElementById('gnBest').textContent = gnBestScore;
+                }
+            } else if (guess < gnTargetNumber) {
+                messageEl.textContent = '📈 Higher! Try again.';
+                messageEl.className = 'message info';
+            } else {
+                messageEl.textContent = '📉 Lower! Try again.';
+                messageEl.className = 'message info';
+            }
+            
+            input.value = '';
+            input.focus();
+        }
+
+        function gnResetGame() {
+            gnStartGame();
+        }
+
+        // Allow Enter key to submit guess
+        document.getElementById('gnInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                gnMakeGuess();
+            }
+        });
+
+        // ========== NUMBER MEMORY GAME ==========
+        let nmLevel = 1;
+        let nmBestLevel = localStorage.getItem('nmBestLevel') || 0;
+        let nmCurrentNumber = '';
+        let nmGameState = 'idle'; // idle, showing, input
+
+        document.getElementById('nmBest').textContent = nmBestLevel;
+
+        function nmStart() {
+            nmLevel = 1;
+            document.getElementById('nmLevel').textContent = nmLevel;
+            document.getElementById('nmMessage').textContent = '';
+            nmShowNumber();
+        }
+
+        function nmShowNumber() {
+            nmGameState = 'showing';
+            const digits = nmLevel;
+            nmCurrentNumber = '';
+            
+            for (let i = 0; i < digits; i++) {
+                nmCurrentNumber += Math.floor(Math.random() * 10);
+            }
+            
+            document.getElementById('nmDisplay').textContent = nmCurrentNumber;
+            document.getElementById('nmInput').style.display = 'none';
+            document.getElementById('nmSubmitBtn').style.display = 'none';
+            document.getElementById('nmStartBtn').style.display = 'none';
+            
+            // Show timer
+            const displayTime = Math.max(2000, 1000 * digits);
+            let timeLeft = displayTime / 1000;
+            const timerEl = document.getElementById('nmTimer');
+            timerEl.textContent = `Time: ${timeLeft.toFixed(1)}s`;
+            
+            const timerInterval = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerEl.textContent = '';
+                } else {
+                    timerEl.textContent = `Time: ${timeLeft.toFixed(1)}s`;
+                }
+            }, 100);
+            
+            setTimeout(() => {
+                document.getElementById('nmDisplay').textContent = '❓';
+                document.getElementById('nmInput').style.display = 'block';
+                document.getElementById('nmInput').value = '';
+                document.getElementById('nmInput').focus();
+                document.getElementById('nmSubmitBtn').style.display = 'inline-block';
+                nmGameState = 'input';
+            }, displayTime);
+        }
+
+        function nmSubmit() {
+            if (nmGameState !== 'input') return;
+            
+            const input = document.getElementById('nmInput').value;
+            const messageEl = document.getElementById('nmMessage');
+            
+            if (input === nmCurrentNumber) {
+                messageEl.textContent = `✓ Correct! Moving to level ${nmLevel + 1}`;
+                messageEl.className = 'message correct';
+                nmLevel++;
+                document.getElementById('nmLevel').textContent = nmLevel;
+                
+                if (nmLevel - 1 > nmBestLevel) {
+                    nmBestLevel = nmLevel - 1;
+                    localStorage.setItem('nmBestLevel', nmBestLevel);
+                    document.getElementById('nmBest').textContent = nmBestLevel;
+                }
+                
+                setTimeout(() => {
+                    messageEl.textContent = '';
+                    nmShowNumber();
+                }, 1500);
+            } else {
+                messageEl.textContent = `✗ Wrong! The number was ${nmCurrentNumber}. Final Level: ${nmLevel}`;
+                messageEl.className = 'message wrong';
+                document.getElementById('nmDisplay').textContent = nmCurrentNumber;
+                document.getElementById('nmInput').style.display = 'none';
+                document.getElementById('nmSubmitBtn').style.display = 'none';
+                document.getElementById('nmStartBtn').style.display = 'inline-block';
+                nmGameState = 'idle';
+            }
+        }
+
+        // Allow Enter key to submit
+        document.getElementById('nmInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                nmSubmit();
+            }
+        });
+
+        // ========== INITIALIZE GAMES ==========
+        hlStartGame();
+        gnStartGame();
     </script>
 </body>
 </html>
